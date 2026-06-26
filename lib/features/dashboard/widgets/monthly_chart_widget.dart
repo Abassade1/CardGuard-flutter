@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../shared/widgets/cg_card.dart';
 
@@ -26,42 +27,58 @@ class MonthlyChartWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'MONTHLY SPEND TREND',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: isDark ? AppColors.gray400 : AppColors.gray400,
-              letterSpacing: 0.6,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Spend Trend',
+                style: AppTypography.h4.copyWith(
+                  color: isDark
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimaryLight,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xxs,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.successSurface,
+                  borderRadius:
+                      BorderRadius.circular(AppSpacing.radiusFull),
+                ),
+                child: Text(
+                  '6 months',
+                  style: AppTypography.caption.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.success,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
             height: 180,
             child: LineChart(
               LineChartData(
-                gridData: const FlGridData(show: false),
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  horizontalInterval: 20,
+                  getDrawingHorizontalLine: (value) => FlLine(
+                    color: isDark
+                        ? AppColors.borderDark
+                        : AppColors.borderSubtleLight,
+                    strokeWidth: 0.5,
+                    dashArray: [4, 4],
+                  ),
+                ),
                 titlesData: FlTitlesData(
                   rightTitles: const AxisTitles(),
                   topTitles: const AxisTitles(),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 50,
-                      getTitlesWidget: (value, meta) {
-                        return Text(
-                          CurrencyFormatter.formatCad(value),
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray400,
-                          ),
-                        );
-                      },
-                      interval: 25,
-                    ),
-                  ),
+                  leftTitles: const AxisTitles(),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -71,13 +88,16 @@ class MonthlyChartWidget extends StatelessWidget {
                             index >= _mockMonthlyData.length) {
                           return const SizedBox.shrink();
                         }
-                        return Text(
-                          _mockMonthlyData[index].month,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray400,
+                        return Padding(
+                          padding:
+                              const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(
+                            _mockMonthlyData[index].month,
+                            style: AppTypography.caption.copyWith(
+                              color: isDark
+                                  ? AppColors.textTertiaryDark
+                                  : AppColors.textTertiaryLight,
+                            ),
                           ),
                         );
                       },
@@ -97,33 +117,48 @@ class MonthlyChartWidget extends StatelessWidget {
                       ),
                     ),
                     isCurved: true,
-                    color: AppColors.teal600,
+                    curveSmoothness: 0.35,
+                    gradient: const LinearGradient(
+                      colors: [AppColors.primary, AppColors.accent],
+                    ),
                     barWidth: 2.5,
                     dotData: FlDotData(
                       getDotPainter: (spot, percent, barData, index) =>
                           FlDotCirclePainter(
                         radius: 4,
-                        color: AppColors.teal600,
+                        color: AppColors.primary,
                         strokeWidth: 2,
-                        strokeColor: AppColors.white,
+                        strokeColor: isDark
+                            ? AppColors.surfaceDark
+                            : AppColors.surfaceLight,
                       ),
                     ),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: AppColors.teal50.withOpacity(0.5),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          AppColors.primary.withOpacity(0.2),
+                          AppColors.primary.withOpacity(0),
+                        ],
+                      ),
                     ),
                   ),
                 ],
                 lineTouchData: LineTouchData(
                   touchTooltipData: LineTouchTooltipData(
-                    tooltipBgColor: AppColors.gray900,
+                    tooltipBgColor: isDark
+                        ? AppColors.surfaceElevatedDark
+                        : AppColors.textPrimaryLight,
+                    tooltipRoundedRadius: AppSpacing.radiusSm,
                     getTooltipItems: (spots) => spots
                         .map(
                           (s) => LineTooltipItem(
                             CurrencyFormatter.formatCad(s.y),
                             const TextStyle(
-                              color: AppColors.white,
-                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
                           ),

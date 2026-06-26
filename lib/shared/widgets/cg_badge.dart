@@ -18,30 +18,30 @@ class CgBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (variant) {
-      BadgeVariant.active => (AppColors.teal50, AppColors.teal600),
-      BadgeVariant.paused => (AppColors.blue50, AppColors.blue600),
-      BadgeVariant.cancelled => (AppColors.gray50, AppColors.gray600),
-      BadgeVariant.ghost => (AppColors.amber50, AppColors.amber400),
-      BadgeVariant.priceChange => (AppColors.coral50, AppColors.coral600),
+      BadgeVariant.active => (AppColors.successSurface, AppColors.success),
+      BadgeVariant.paused => (AppColors.infoSurface, AppColors.info),
+      BadgeVariant.cancelled => (AppColors.surfaceSecondaryLight, AppColors.textTertiaryLight),
+      BadgeVariant.ghost => (AppColors.warningSurface, AppColors.warning),
+      BadgeVariant.priceChange => (AppColors.errorSurface, AppColors.error),
     };
 
     return Semantics(
       label: label,
       child: Container(
-        height: 20,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        height: 22,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         ),
         child: Center(
           child: Text(
             label.toUpperCase(),
             style: TextStyle(
               fontSize: 10,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: fg,
-              letterSpacing: 0.5,
+              letterSpacing: 0.6,
             ),
           ),
         ),

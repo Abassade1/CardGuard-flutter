@@ -1,34 +1,81 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  // Primary
-  static const teal900 = Color(0xFF04342C);
-  static const teal800 = Color(0xFF085041);
-  static const teal600 = Color(0xFF0F6E56);
-  static const teal400 = Color(0xFF1D9E75);
-  static const teal100 = Color(0xFF9FE1CB);
-  static const teal50 = Color(0xFFE1F5EE);
+  // ── Primary Brand ──
+  static const primary = Color(0xFF0066FF);
+  static const primaryLight = Color(0xFF3D8BFF);
+  static const primaryDark = Color(0xFF0052CC);
+  static const primarySurface = Color(0xFFEBF2FF);
 
-  // Semantic
-  static const amber400 = Color(0xFFBA7517);
-  static const amber50 = Color(0xFFFAEEDA);
-  static const coral600 = Color(0xFF993C1D);
-  static const coral50 = Color(0xFFFAECE7);
-  static const blue600 = Color(0xFF185FA5);
-  static const blue50 = Color(0xFFE6F1FB);
-  static const purple600 = Color(0xFF534AB7);
-  static const purple50 = Color(0xFFEEEDFE);
+  // ── Accent ──
+  static const accent = Color(0xFF00D4AA);
+  static const accentLight = Color(0xFF4DE8C8);
+  static const accentSurface = Color(0xFFE6FBF5);
 
-  // Neutral
-  static const gray900 = Color(0xFF1A1A1A);
-  static const gray600 = Color(0xFF5F5E5A);
-  static const gray400 = Color(0xFF888780);
-  static const gray100 = Color(0xFFD3D1C7);
-  static const gray50 = Color(0xFFF7F7F5);
-  static const white = Color(0xFFFFFFFF);
+  // ── Semantic ──
+  static const success = Color(0xFF00C566);
+  static const successLight = Color(0xFF66E09E);
+  static const successSurface = Color(0xFFE6F9EE);
 
-  // Dark mode
-  static const darkSurface = Color(0xFF1E1E1E);
-  static const darkCard = Color(0xFF2A2A2A);
-  static const darkBorder = Color(0xFF3A3A3A);
+  static const warning = Color(0xFFFF9F0A);
+  static const warningLight = Color(0xFFFFBF4D);
+  static const warningSurface = Color(0xFFFFF5E6);
+
+  static const error = Color(0xFFFF3B5C);
+  static const errorLight = Color(0xFFFF7A8F);
+  static const errorSurface = Color(0xFFFFEBEE);
+
+  static const info = Color(0xFF5B7FFF);
+  static const infoLight = Color(0xFF8DA4FF);
+  static const infoSurface = Color(0xFFEEF1FF);
+
+  // ── Light Mode ──
+  static const backgroundLight = Color(0xFFF5F6FA);
+  static const surfaceLight = Color(0xFFFFFFFF);
+  static const surfaceElevatedLight = Color(0xFFFFFFFF);
+  static const surfaceSecondaryLight = Color(0xFFF0F1F5);
+  static const borderLight = Color(0xFFE5E7EB);
+  static const borderSubtleLight = Color(0xFFF0F1F5);
+  static const dividerLight = Color(0xFFF0F1F5);
+
+  static const textPrimaryLight = Color(0xFF111827);
+  static const textSecondaryLight = Color(0xFF6B7280);
+  static const textTertiaryLight = Color(0xFF9CA3AF);
+  static const textInverseLight = Color(0xFFFFFFFF);
+
+  // ── Dark Mode ──
+  static const backgroundDark = Color(0xFF0B0E11);
+  static const surfaceDark = Color(0xFF12161C);
+  static const surfaceElevatedDark = Color(0xFF1A1F28);
+  static const surfaceSecondaryDark = Color(0xFF222832);
+  static const glassDark = Color(0x18FFFFFF);
+  static const borderDark = Color(0xFF2D3340);
+  static const borderSubtleDark = Color(0xFF1A1F28);
+  static const dividerDark = Color(0xFF2D3340);
+
+  static const textPrimaryDark = Color(0xFFF9FAFB);
+  static const textSecondaryDark = Color(0xFF9CA3AF);
+  static const textTertiaryDark = Color(0xFF6B7280);
+  static const textInverseDark = Color(0xFF111827);
+
+  // ── Glass ──
+  static const glassLight = Color(0x0AFFFFFF);
+  static const glassWhite = Color(0x18FFFFFF);
+
+  // ── Gradient presets ──
+  static const gradientStart = Color(0xFF0066FF);
+  static const gradientEnd = Color(0xFF00D4AA);
+
+  static const gradientDark = Color(0xFF1A1F28);
+  static const gradientDarkEnd = Color(0xFF12161C);
+
+  static const gradientCard = Color(0xFF162236);
+  static const gradientCardEnd = Color(0xFF0F1923);
+
+  // ── Category ──
+  static const categoryStreaming = Color(0xFFE040FB);
+  static const categorySoftware = Color(0xFF5B7FFF);
+  static const categoryFitness = Color(0xFF00C566);
+  static const categoryFood = Color(0xFFFF9F0A);
+  static const categoryOther = Color(0xFF9CA3AF);
 }

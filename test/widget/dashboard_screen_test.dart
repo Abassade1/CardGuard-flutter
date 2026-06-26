@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cardguard/app.dart';
+import 'package:cardguard/features/auth/providers/auth_provider.dart';
 import 'package:cardguard/features/dashboard/providers/dashboard_provider.dart';
 
 void main() {
@@ -11,6 +12,7 @@ void main() {
         ProviderScope(
           overrides: [
             onboardingCompleteProvider.overrideWith((ref) => true),
+            onboardingSeenProvider.overrideWith((ref) => true),
           ],
           child: const CardGuardApp(),
         ),
@@ -21,30 +23,29 @@ void main() {
       expect(find.text('MONTHLY SPEND'), findsOneWidget);
     });
 
-    testWidgets('shows onboarding when not complete', (tester) async {
+    testWidgets('shows onboarding carousel when first launch', (tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: CardGuardApp(),
-        ),
+        const ProviderScope(child: CardGuardApp()),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Connect my bank'), findsOneWidget);
-      expect(find.text('Browse demo'), findsOneWidget);
+      expect(find.text('See every subscription'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
     });
 
-    testWidgets('browse demo navigates to dashboard', (tester) async {
+    testWidgets('shows welcome auth after onboarding seen', (tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: CardGuardApp(),
+        ProviderScope(
+          overrides: [
+            onboardingSeenProvider.overrideWith((ref) => true),
+          ],
+          child: const CardGuardApp(),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Browse demo'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('MONTHLY SPEND'), findsOneWidget);
+      expect(find.text('Create Account'), findsOneWidget);
+      expect(find.text('Log In'), findsOneWidget);
     });
   });
 }

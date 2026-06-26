@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
 
 class CgAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CgAppBar({
@@ -8,7 +8,7 @@ class CgAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.actions,
     this.leading,
-    this.centerTitle = true,
+    this.centerTitle = false,
   });
 
   final String title;
@@ -21,14 +21,12 @@ class CgAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppBar(
       title: Text(
         title,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isDark ? AppColors.white : AppColors.gray900,
-            ),
+        style: AppTypography.h3.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
       ),
       centerTitle: centerTitle,
       actions: actions,

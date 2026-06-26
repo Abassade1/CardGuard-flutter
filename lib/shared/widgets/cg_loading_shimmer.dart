@@ -12,27 +12,30 @@ class CgLoadingShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? AppColors.darkBorder : AppColors.gray100;
-    final highlightColor = isDark ? AppColors.darkCard : AppColors.gray50;
+    final baseColor = isDark
+        ? AppColors.surfaceSecondaryDark
+        : AppColors.surfaceSecondaryLight;
+    final highlightColor =
+        isDark ? AppColors.surfaceElevatedDark : AppColors.backgroundLight;
 
     return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.lg),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: itemCount,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
         return Container(
           height: 72,
           decoration: BoxDecoration(
             color: baseColor,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           ),
         )
             .animate(onPlay: (c) => c.repeat())
             .shimmer(
-              duration: 1200.ms,
-              color: highlightColor.withOpacity(0.5),
+              duration: 1500.ms,
+              color: highlightColor.withOpacity(0.4),
             );
       },
     );

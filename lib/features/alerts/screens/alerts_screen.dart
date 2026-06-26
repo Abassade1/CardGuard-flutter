@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../data/models/alert.dart';
 import '../../../features/dashboard/providers/dashboard_provider.dart';
-import '../../../shared/widgets/cg_app_bar.dart';
+import '../../../core/services/error_handler.dart';
 import '../../../shared/widgets/cg_empty_state.dart';
 import '../../../shared/widgets/cg_loading_shimmer.dart';
 import '../widgets/alert_list_tile.dart';
@@ -20,122 +21,138 @@ class AlertsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final alertsAsync = ref.watch(alertsProvider);
     final filter = ref.watch(_alertFilterProvider);
+
     return Scaffold(
-      appBar: CgAppBar(
-        title: 'Alerts',
-        actions: [
-          TextButton(
-            onPressed: () {
-              ref.read(alertRepositoryProvider).markAllAsRead();
-              ref.invalidate(alertsProvider);
-              ref.invalidate(unreadAlertCountProvider);
-            },
-            child: Text(
-              'Mark all read',
-              style: TextStyle(
-                color: AppColors.teal600,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                0,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Alerts', style: AppTypography.h2),
+                  TextButton(
+                    onPressed: () {
+                      ref.read(alertRepositoryProvider).markAllAsRead();
+                      ref
+                        ..invalidate(alertsProvider)
+                        ..invalidate(unreadAlertCountProvider);
+                    },
+                    child: Text(
+                      'Mark all read',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              height: 38,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                ),
+                children: [
+                  _FilterChip(
+                    label: 'All',
+                    isSelected: filter == null,
+                    onTap: () => ref
+                        .read(_alertFilterProvider.notifier)
+                        .state = null,
+                  ),
+                  _FilterChip(
+                    label: 'Price changes',
+                    isSelected: filter == AlertType.priceIncrease,
+                    onTap: () => ref
+                        .read(_alertFilterProvider.notifier)
+                        .state = AlertType.priceIncrease,
+                  ),
+                  _FilterChip(
+                    label: 'Renewals',
+                    isSelected: filter == AlertType.renewalUpcoming,
+                    onTap: () => ref
+                        .read(_alertFilterProvider.notifier)
+                        .state = AlertType.renewalUpcoming,
+                  ),
+                  _FilterChip(
+                    label: 'Ghost subs',
+                    isSelected: filter == AlertType.ghostSub,
+                    onTap: () => ref
+                        .read(_alertFilterProvider.notifier)
+                        .state = AlertType.ghostSub,
+                  ),
+                  _FilterChip(
+                    label: 'New detected',
+                    isSelected: filter == AlertType.newDetected,
+                    onTap: () => ref
+                        .read(_alertFilterProvider.notifier)
+                        .state = AlertType.newDetected,
+                  ),
+                ],
               ),
-              children: [
-                _FilterChip(
-                  label: 'All',
-                  isSelected: filter == null,
-                  onTap: () => ref
-                      .read(_alertFilterProvider.notifier)
-                      .state = null,
-                ),
-                _FilterChip(
-                  label: 'Price changes',
-                  isSelected: filter == AlertType.priceIncrease,
-                  onTap: () => ref
-                      .read(_alertFilterProvider.notifier)
-                      .state = AlertType.priceIncrease,
-                ),
-                _FilterChip(
-                  label: 'Renewals',
-                  isSelected: filter == AlertType.renewalUpcoming,
-                  onTap: () => ref
-                      .read(_alertFilterProvider.notifier)
-                      .state = AlertType.renewalUpcoming,
-                ),
-                _FilterChip(
-                  label: 'Ghost subs',
-                  isSelected: filter == AlertType.ghostSub,
-                  onTap: () => ref
-                      .read(_alertFilterProvider.notifier)
-                      .state = AlertType.ghostSub,
-                ),
-                _FilterChip(
-                  label: 'New detected',
-                  isSelected: filter == AlertType.newDetected,
-                  onTap: () => ref
-                      .read(_alertFilterProvider.notifier)
-                      .state = AlertType.newDetected,
-                ),
-              ],
             ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: alertsAsync.when(
-              loading: () => const CgLoadingShimmer(),
-              error: (_, __) => const CgEmptyState(
-                icon: Icons.error_outline,
-                title: 'Could not load alerts',
-                subtitle: 'Pull down to try again.',
-              ),
-              data: (alerts) {
-                final filtered = filter == null
-                    ? alerts
-                    : alerts.where((a) => a.type == filter).toList();
+            const SizedBox(height: AppSpacing.sm),
+            Expanded(
+              child: alertsAsync.when(
+                loading: () => const CgLoadingShimmer(),
+                error: (e, __) => ErrorCard(
+                  message: ErrorHandler.userMessage(e),
+                  onRetry: () => ref.invalidate(alertsProvider),
+                ),
+                data: (alerts) {
+                  final filtered = filter == null
+                      ? alerts
+                      : alerts.where((a) => a.type == filter).toList();
 
-                if (filtered.isEmpty) {
-                  return const CgEmptyState(
-                    icon: Icons.notifications_off_outlined,
-                    title: 'No alerts — you\'re all caught up',
-                  );
-                }
-
-                return ListView.separated(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, __) =>
-                      const Divider(height: 1, indent: 40),
-                  itemBuilder: (context, index) {
-                    final alert = filtered[index];
-                    return AlertListTile(
-                      alert: alert,
-                      onTap: () {
-                        ref.read(alertRepositoryProvider).markAsRead(alert.id);
-                        ref.invalidate(alertsProvider);
-                        ref.invalidate(unreadAlertCountProvider);
-                        if (alert.subscriptionId != null) {
-                          context.go(
-                            '/dashboard/subscription/${alert.subscriptionId}',
-                          );
-                        }
-                      },
+                  if (filtered.isEmpty) {
+                    return const CgEmptyState(
+                      icon: Icons.notifications_off_rounded,
+                      title: "No alerts — you're all caught up",
                     );
-                  },
-                );
-              },
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) =>
+                        const Divider(height: 1, indent: 64),
+                    itemBuilder: (context, index) {
+                      final alert = filtered[index];
+                      return AlertListTile(
+                        alert: alert,
+                        onTap: () {
+                          ref
+                              .read(alertRepositoryProvider)
+                              .markAsRead(alert.id);
+                          ref
+                            ..invalidate(alertsProvider)
+                            ..invalidate(unreadAlertCountProvider);
+                          if (alert.subscriptionId != null) {
+                            context.go(
+                              '/dashboard/subscription/${alert.subscriptionId}',
+                            );
+                          }
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -154,29 +171,58 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Chip(
-          label: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: isSelected ? AppColors.white : AppColors.gray600,
+      padding: const EdgeInsets.only(right: AppSpacing.xs),
+      child: Semantics(
+        button: true,
+        label: 'Filter: $label${isSelected ? ", selected" : ""}',
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            gradient: isSelected
+                ? const LinearGradient(
+                    colors: [AppColors.primary, AppColors.primaryLight],
+                  )
+                : null,
+            color: isSelected
+                ? null
+                : (isDark
+                    ? AppColors.surfaceSecondaryDark
+                    : AppColors.surfaceSecondaryLight),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withOpacity(0.25),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: AppTypography.caption.copyWith(
+                fontWeight: FontWeight.w600,
+                color: isSelected
+                    ? Colors.white
+                    : (isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight),
+              ),
             ),
           ),
-          backgroundColor:
-              isSelected ? AppColors.teal600 : AppColors.gray50,
-          side: BorderSide(
-            color: isSelected ? AppColors.teal600 : AppColors.gray100,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         ),
+      ),
       ),
     );
   }

@@ -13,119 +13,140 @@ class BankConnectScreen extends StatelessWidget {
   void _showBankSheet(BuildContext context, String bankName) {
     showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.gray100,
-                borderRadius: BorderRadius.circular(2),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            0,
+            AppSpacing.xl,
+            AppSpacing.xxl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.success, AppColors.accent],
+                  ),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                ),
+                child: const Icon(
+                  Icons.lock_rounded,
+                  color: Colors.white,
+                  size: 26,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            Icon(
-              Icons.lock_outlined,
-              size: 40,
-              color: AppColors.teal600,
-              semanticLabel: 'Secure connection',
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Connect to $bankName',
-              style: AppTypography.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'You authenticate directly with your bank. '
-              'CardGuard never sees your login credentials.',
-              style: AppTypography.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            CgButton(
-              label: 'Continue securely',
-              onPressed: () {
-                Navigator.pop(ctx);
-                context.go('/onboarding/complete');
-              },
-            ),
-            const SizedBox(height: AppSpacing.lg),
-          ],
-        ),
-      ),
+              const SizedBox(height: AppSpacing.lg),
+              Text('Connect to $bankName', style: AppTypography.h3),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'You authenticate directly with your bank. '
+                'CardGuard never sees your login credentials.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              CgButton(
+                label: 'Continue securely',
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  context.go('/onboarding/complete');
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+          ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.white,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+            color: isDark
+                ? AppColors.textPrimaryDark
+                : AppColors.textPrimaryLight,
+          ),
           onPressed: () => context.go('/onboarding'),
         ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: AppSpacing.lg),
-              Text('Choose your bank', style: AppTypography.displayLarge),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
+              Text('Choose your bank', style: AppTypography.h1),
+              const SizedBox(height: AppSpacing.xs),
               Text(
-                'We use Plaid to securely read your transaction history.',
-                style: AppTypography.bodyMedium,
+                'Securely connect to read your transaction history.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
+                ),
               ),
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.xl),
               BankLogoGrid(
                 onBankSelected: (name) => _showBankSheet(context, name),
               ),
               const Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              Center(
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.verified_user_outlined,
+                    Icon(
+                      Icons.verified_user_rounded,
                       size: 14,
-                      color: AppColors.gray400,
+                      color: isDark
+                          ? AppColors.textTertiaryDark
+                          : AppColors.textTertiaryLight,
                     ),
-                    const SizedBox(width: AppSpacing.xs),
+                    const SizedBox(width: AppSpacing.xxs),
                     Text(
                       'Secured by Plaid · SOC 2 Type II certified',
-                      style: AppTypography.bodySmall.copyWith(fontSize: 11),
+                      style: AppTypography.caption.copyWith(
+                        color: isDark
+                            ? AppColors.textTertiaryDark
+                            : AppColors.textTertiaryLight,
+                      ),
                     ),
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-                child: Text(
-                  'CardGuard uses read-only access to your transaction '
-                  'history. We never store your banking password, full card '
-                  'number, or security codes. Your data is stored in Canada '
-                  'in compliance with PIPEDA.',
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: 10,
-                    color: AppColors.gray400,
-                  ),
-                  textAlign: TextAlign.center,
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'CardGuard uses read-only access to your transaction '
+                'history. We never store your banking password, full card '
+                'number, or security codes. Your data is stored in Canada '
+                'in compliance with PIPEDA.',
+                style: AppTypography.caption.copyWith(
+                  fontSize: 10,
+                  color: isDark
+                      ? AppColors.textTertiaryDark
+                      : AppColors.textTertiaryLight,
                 ),
+                textAlign: TextAlign.center,
               ),
+              const SizedBox(height: AppSpacing.xl),
             ],
           ),
         ),

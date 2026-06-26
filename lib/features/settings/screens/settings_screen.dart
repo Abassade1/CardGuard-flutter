@@ -5,7 +5,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../features/dashboard/providers/dashboard_provider.dart';
-import '../../../shared/widgets/cg_app_bar.dart';
 import '../../../shared/widgets/cg_snackbar.dart';
 import '../widgets/settings_tile.dart';
 import '../widgets/toggle_tile.dart';
@@ -14,36 +13,33 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   void _showDaysBottomSheet(BuildContext context, WidgetRef ref) {
-    final current =
-        ref.read(notificationSettingsProvider).alertDaysBefore;
+    final current = ref.read(notificationSettingsProvider).alertDaysBefore;
 
     showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xxl,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.gray100,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            Text('Alert timing', style: AppTypography.titleLarge),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
+            Text('Alert timing', style: AppTypography.h3),
+            const SizedBox(height: AppSpacing.md),
             for (final days in [1, 3, 7])
               ListTile(
-                title: Text('$days day${days > 1 ? 's' : ''} before'),
+                title: Text(
+                  '$days day${days > 1 ? 's' : ''} before',
+                  style: AppTypography.bodyMedium,
+                ),
                 trailing: days == current
-                    ? const Icon(Icons.check, color: AppColors.teal600)
+                    ? const Icon(Icons.check_circle_rounded,
+                        color: AppColors.primary)
                     : null,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                ),
                 onTap: () {
                   ref
                       .read(notificationSettingsProvider.notifier)
@@ -51,7 +47,7 @@ class SettingsScreen extends ConsumerWidget {
                   Navigator.pop(ctx);
                 },
               ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
           ],
         ),
       ),
@@ -62,6 +58,9 @@ class SettingsScreen extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        ),
         title: const Text('Delete account?'),
         content: const Text(
           'This will permanently delete your account and all data. '
@@ -83,7 +82,7 @@ class SettingsScreen extends ConsumerWidget {
             },
             child: const Text(
               'Delete',
-              style: TextStyle(color: AppColors.coral600),
+              style: TextStyle(color: AppColors.error),
             ),
           ),
         ],
@@ -95,134 +94,165 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifSettings = ref.watch(notificationSettingsProvider);
     final biometric = ref.watch(biometricEnabledProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      appBar: const CgAppBar(title: 'Settings'),
-      body: ListView(
-        children: [
-          _SectionLabel('Account'),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.teal50,
-              borderRadius: BorderRadius.circular(12),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text('Settings', style: AppTypography.h2),
             ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.workspace_premium,
-                  color: AppColors.teal600,
+            const SizedBox(height: AppSpacing.lg),
+            _SectionLabel('Account'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primary.withOpacity(isDark ? 0.15 : 0.08),
+                      AppColors.primaryLight.withOpacity(isDark ? 0.08 : 0.04),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  border: Border.all(
+                    color: AppColors.primary.withOpacity(0.15),
+                  ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    const Text(
-                      'CardGuard Plus',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: AppColors.teal900,
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.primary, AppColors.primaryLight],
+                        ),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusSm),
+                      ),
+                      child: const Icon(
+                        Icons.workspace_premium_rounded,
+                        color: Colors.white,
+                        size: 20,
                       ),
                     ),
-                    Text(
-                      'Renews Jul 1, 2027',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.teal600,
-                      ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'CardGuard Plus',
+                          style: AppTypography.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimaryLight,
+                          ),
+                        ),
+                        Text(
+                          'Renews Jul 1, 2027',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          _SectionLabel('Notifications'),
-          ToggleTile(
-            title: 'Renewal alerts',
-            value: notifSettings.renewalAlerts,
-            onChanged: (_) => ref
-                .read(notificationSettingsProvider.notifier)
-                .toggleRenewalAlerts(),
-          ),
-          ToggleTile(
-            title: 'Price change alerts',
-            value: notifSettings.priceChangeAlerts,
-            onChanged: (_) => ref
-                .read(notificationSettingsProvider.notifier)
-                .togglePriceChangeAlerts(),
-          ),
-          ToggleTile(
-            title: 'Ghost sub alerts',
-            value: notifSettings.ghostSubAlerts,
-            onChanged: (_) => ref
-                .read(notificationSettingsProvider.notifier)
-                .toggleGhostSubAlerts(),
-          ),
-          ToggleTile(
-            title: 'New subscription detected',
-            value: notifSettings.newSubAlerts,
-            onChanged: (_) => ref
-                .read(notificationSettingsProvider.notifier)
-                .toggleNewSubAlerts(),
-          ),
-          SettingsTile(
-            title: 'Alert timing',
-            subtitle:
-                '${notifSettings.alertDaysBefore} day${notifSettings.alertDaysBefore > 1 ? 's' : ''} before',
-            onTap: () => _showDaysBottomSheet(context, ref),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          _SectionLabel('Security'),
-          ToggleTile(
-            title: 'Biometric lock',
-            value: biometric,
-            onChanged: (v) =>
-                ref.read(biometricEnabledProvider.notifier).state = v,
-          ),
-          SettingsTile(
-            title: 'Auto-lock after',
-            subtitle: '1 minute',
-            onTap: () {},
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          _SectionLabel('Data'),
-          SettingsTile(
-            title: 'Export data as CSV',
-            leadingIcon: Icons.download_outlined,
-            onTap: () => CgSnackbar.show(
-              context,
-              message: 'CSV export would trigger share sheet.',
+            const SizedBox(height: AppSpacing.xl),
+            _SectionLabel('Notifications'),
+            ToggleTile(
+              title: 'Renewal alerts',
+              value: notifSettings.renewalAlerts,
+              onChanged: (_) => ref
+                  .read(notificationSettingsProvider.notifier)
+                  .toggleRenewalAlerts(),
             ),
-          ),
-          SettingsTile(
-            title: 'Connected banks',
-            leadingIcon: Icons.account_balance_outlined,
-            onTap: () => CgSnackbar.show(
-              context,
-              message: 'Bank connection list would open here.',
+            ToggleTile(
+              title: 'Price change alerts',
+              value: notifSettings.priceChangeAlerts,
+              onChanged: (_) => ref
+                  .read(notificationSettingsProvider.notifier)
+                  .togglePriceChangeAlerts(),
             ),
-          ),
-          SettingsTile(
-            title: 'Data deletion request',
-            leadingIcon: Icons.delete_outline,
-            onTap: () => CgSnackbar.show(
-              context,
-              message: 'Would open mailto:support@cardguard.ca',
+            ToggleTile(
+              title: 'Ghost sub alerts',
+              value: notifSettings.ghostSubAlerts,
+              onChanged: (_) => ref
+                  .read(notificationSettingsProvider.notifier)
+                  .toggleGhostSubAlerts(),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          _SectionLabel('Danger zone'),
-          SettingsTile(
-            title: 'Delete account',
-            titleColor: AppColors.coral600,
-            leadingIcon: Icons.warning_outlined,
-            onTap: () => _showDeleteDialog(context),
-            trailing: const SizedBox.shrink(),
-          ),
-          const SizedBox(height: AppSpacing.xxxl),
-        ],
+            ToggleTile(
+              title: 'New subscription detected',
+              value: notifSettings.newSubAlerts,
+              onChanged: (_) => ref
+                  .read(notificationSettingsProvider.notifier)
+                  .toggleNewSubAlerts(),
+            ),
+            SettingsTile(
+              title: 'Alert timing',
+              subtitle:
+                  '${notifSettings.alertDaysBefore} day${notifSettings.alertDaysBefore > 1 ? 's' : ''} before',
+              onTap: () => _showDaysBottomSheet(context, ref),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            _SectionLabel('Security'),
+            ToggleTile(
+              title: 'Biometric lock',
+              value: biometric,
+              onChanged: (v) =>
+                  ref.read(biometricEnabledProvider.notifier).state = v,
+            ),
+            SettingsTile(
+              title: 'Auto-lock after',
+              subtitle: '1 minute',
+              onTap: () {},
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            _SectionLabel('Data'),
+            SettingsTile(
+              title: 'Export data as CSV',
+              leadingIcon: Icons.download_rounded,
+              onTap: () => CgSnackbar.show(
+                context,
+                message: 'CSV export would trigger share sheet.',
+              ),
+            ),
+            SettingsTile(
+              title: 'Connected banks',
+              leadingIcon: Icons.account_balance_rounded,
+              onTap: () => CgSnackbar.show(
+                context,
+                message: 'Bank connection list would open here.',
+              ),
+            ),
+            SettingsTile(
+              title: 'Data deletion request',
+              leadingIcon: Icons.delete_outline_rounded,
+              onTap: () => CgSnackbar.show(
+                context,
+                message: 'Would open mailto:support@cardguard.ca',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            _SectionLabel('Danger zone'),
+            SettingsTile(
+              title: 'Delete account',
+              titleColor: AppColors.error,
+              leadingIcon: Icons.warning_rounded,
+              onTap: () => _showDeleteDialog(context),
+              trailing: const SizedBox.shrink(),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+          ],
+        ),
       ),
     );
   }
@@ -234,16 +264,21 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.xs,
         AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.xs,
       ),
       child: Text(
         text.toUpperCase(),
-        style: AppTypography.labelMedium,
+        style: AppTypography.label.copyWith(
+          color: isDark
+              ? AppColors.textTertiaryDark
+              : AppColors.textTertiaryLight,
+        ),
       ),
     );
   }

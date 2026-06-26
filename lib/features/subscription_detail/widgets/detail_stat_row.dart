@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 
 class DetailStatRow extends StatelessWidget {
   const DetailStatRow({
@@ -28,9 +29,10 @@ class DetailStatRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 14,
-              color: isDark ? AppColors.gray400 : AppColors.gray600,
+            style: AppTypography.bodyMedium.copyWith(
+              color: isDark
+                  ? AppColors.textSecondaryDark
+                  : AppColors.textSecondaryLight,
             ),
           ),
           Row(
@@ -38,21 +40,23 @@ class DetailStatRow extends StatelessWidget {
               if (strikethroughValue != null) ...[
                 Text(
                   strikethroughValue!,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: isDark ? AppColors.gray400 : AppColors.gray400,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: isDark
+                        ? AppColors.textTertiaryDark
+                        : AppColors.textTertiaryLight,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
               ],
               Text(
                 value,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700,
                   color: valueColor ??
-                      (isDark ? AppColors.white : AppColors.gray900),
+                      (isDark
+                          ? AppColors.textPrimaryDark
+                          : AppColors.textPrimaryLight),
                 ),
               ),
             ],

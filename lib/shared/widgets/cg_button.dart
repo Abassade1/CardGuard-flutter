@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 
-enum CgButtonVariant { primary, secondary, danger, ghost }
+enum CgButtonVariant { primary, secondary, danger, ghost, tertiary }
 
 class CgButton extends StatelessWidget {
   const CgButton({
@@ -25,85 +26,132 @@ class CgButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final button = switch (variant) {
-      CgButtonVariant.primary => _buildPrimary(context),
-      CgButtonVariant.secondary => _buildSecondary(context),
-      CgButtonVariant.danger => _buildDanger(context),
-      CgButtonVariant.ghost => _buildGhost(context),
+      CgButtonVariant.primary => _buildPrimary(isDark),
+      CgButtonVariant.secondary => _buildSecondary(isDark),
+      CgButtonVariant.danger => _buildDanger(isDark),
+      CgButtonVariant.ghost => _buildGhost(isDark),
+      CgButtonVariant.tertiary => _buildTertiary(isDark),
     };
 
     if (fullWidth) {
-      return SizedBox(width: double.infinity, height: 48, child: button);
+      return SizedBox(width: double.infinity, height: 52, child: button);
     }
-    return SizedBox(height: 48, child: button);
+    return SizedBox(height: 52, child: button);
   }
 
-  Widget _buildPrimary(BuildContext context) {
-    return ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.teal600,
-        foregroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+  Widget _buildPrimary(bool isDark) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.primary, AppColors.primaryLight],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: _buildChild(),
+      child: ElevatedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        ),
+        child: _buildChild(Colors.white),
+      ),
     );
   }
 
-  Widget _buildSecondary(BuildContext context) {
+  Widget _buildSecondary(bool isDark) {
     return OutlinedButton(
       onPressed: isLoading ? null : onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.teal600,
-        side: const BorderSide(color: AppColors.teal600),
+        foregroundColor: isDark ? AppColors.primaryLight : AppColors.primary,
+        side: BorderSide(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+        ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       ),
-      child: _buildChild(),
+      child: _buildChild(
+        isDark ? AppColors.primaryLight : AppColors.primary,
+      ),
     );
   }
 
-  Widget _buildDanger(BuildContext context) {
+  Widget _buildDanger(bool isDark) {
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.coral50,
-        foregroundColor: AppColors.coral600,
+        backgroundColor: AppColors.errorSurface,
+        foregroundColor: AppColors.error,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       ),
-      child: _buildChild(),
+      child: _buildChild(AppColors.error),
     );
   }
 
-  Widget _buildGhost(BuildContext context) {
+  Widget _buildGhost(bool isDark) {
     return TextButton(
       onPressed: isLoading ? null : onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.gray600,
+        foregroundColor:
+            isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       ),
-      child: _buildChild(),
+      child: _buildChild(
+        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+      ),
     );
   }
 
-  Widget _buildChild() {
+  Widget _buildTertiary(bool isDark) {
+    return TextButton(
+      onPressed: isLoading ? null : onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor:
+            isDark ? AppColors.surfaceSecondaryDark : AppColors.surfaceSecondaryLight,
+        foregroundColor:
+            isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      ),
+      child: _buildChild(
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+      ),
+    );
+  }
+
+  Widget _buildChild(Color color) {
     if (isLoading) {
-      return const SizedBox(
+      return SizedBox(
         width: 20,
         height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2),
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: color,
+        ),
       );
     }
 
@@ -112,12 +160,12 @@ class CgButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 18),
-          const SizedBox(width: AppSpacing.sm),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(width: AppSpacing.xs),
+          Text(label, style: AppTypography.button),
         ],
       );
     }
 
-    return Text(label, style: const TextStyle(fontWeight: FontWeight.w600));
+    return Text(label, style: AppTypography.button);
   }
 }

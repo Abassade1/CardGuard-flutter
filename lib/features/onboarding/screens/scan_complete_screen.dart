@@ -14,26 +14,36 @@ class ScanCompleteScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(flex: 2),
               Container(
-                width: 80,
-                height: 80,
-                decoration: const BoxDecoration(
-                  color: AppColors.teal50,
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.success, AppColors.accent],
+                  ),
                   shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.success.withOpacity(0.3),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: const Icon(
-                  Icons.check_circle,
-                  color: AppColors.teal600,
-                  size: 48,
+                  Icons.check_rounded,
+                  color: Colors.white,
+                  size: 44,
                   semanticLabel: 'Scan complete checkmark',
                 ),
               )
@@ -45,33 +55,28 @@ class ScanCompleteScreen extends ConsumerWidget {
                     curve: Curves.elasticOut,
                   )
                   .fadeIn(duration: 300.ms),
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.xl),
               Text(
                 'We found 12 subscriptions\ncharging your cards.',
-                style: AppTypography.titleLarge,
+                style: AppTypography.h2.copyWith(
+                  color: isDark
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimaryLight,
+                ),
                 textAlign: TextAlign.center,
               )
                   .animate()
                   .fadeIn(delay: 300.ms, duration: 400.ms)
                   .slideY(begin: 0.2, end: 0),
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.xl),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _StatChip(
-                    label: 'Monthly spend',
-                    value: r'$292.90',
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _StatChip(
-                    label: 'Ghost subs',
-                    value: '2',
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _StatChip(
-                    label: 'Active',
-                    value: '11',
-                  ),
+                  _StatChip(label: 'Monthly', value: r'$292.90', color: AppColors.primary),
+                  const SizedBox(width: AppSpacing.xs),
+                  _StatChip(label: 'Ghost subs', value: '2', color: AppColors.warning),
+                  const SizedBox(width: AppSpacing.xs),
+                  _StatChip(label: 'Active', value: '11', color: AppColors.success),
                 ],
               )
                   .animate()
@@ -85,7 +90,7 @@ class ScanCompleteScreen extends ConsumerWidget {
                   context.go('/dashboard');
                 },
               ),
-              const SizedBox(height: AppSpacing.xxxl),
+              const SizedBox(height: AppSpacing.xxl),
             ],
           ),
         ),
@@ -95,39 +100,46 @@ class ScanCompleteScreen extends ConsumerWidget {
 }
 
 class _StatChip extends StatelessWidget {
-  const _StatChip({required this.label, required this.value});
+  const _StatChip({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.teal50,
-        borderRadius: BorderRadius.circular(12),
+        color: color.withOpacity(isDark ? 0.12 : 0.08),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        border: Border.all(color: color.withOpacity(0.15)),
       ),
       child: Column(
         children: [
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.teal900,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: color,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              color: AppColors.teal600,
+            style: AppTypography.caption.copyWith(
+              color: isDark
+                  ? AppColors.textSecondaryDark
+                  : AppColors.textSecondaryLight,
             ),
           ),
         ],

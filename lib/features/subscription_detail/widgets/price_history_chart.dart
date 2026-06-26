@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../data/models/subscription.dart';
 import '../../../shared/widgets/cg_card.dart';
@@ -14,18 +15,8 @@ class PriceHistoryChart extends StatelessWidget {
 
   List<_BarEntry> _generateHistory() {
     final months = <String>[
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
     ];
     final baseAmount = subscription.previousAmountCad ?? subscription.amountCad;
     return List.generate(12, (i) {
@@ -48,12 +39,11 @@ class PriceHistoryChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'PRICE HISTORY',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: isDark ? AppColors.gray400 : AppColors.gray400,
-              letterSpacing: 0.6,
+            'Price History',
+            style: AppTypography.h4.copyWith(
+              color: isDark
+                  ? AppColors.textPrimaryDark
+                  : AppColors.textPrimaryLight,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -65,13 +55,16 @@ class PriceHistoryChart extends StatelessWidget {
                 maxY: subscription.amountCad * 1.3,
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
-                    tooltipBgColor: AppColors.gray900,
+                    tooltipBgColor: isDark
+                        ? AppColors.surfaceElevatedDark
+                        : AppColors.textPrimaryLight,
+                    tooltipRoundedRadius: AppSpacing.radiusSm,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) =>
                         BarTooltipItem(
                       CurrencyFormatter.formatCad(rod.toY),
                       const TextStyle(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
                         fontSize: 11,
                       ),
                     ),
@@ -89,16 +82,17 @@ class PriceHistoryChart extends StatelessWidget {
                         if (index < 0 || index >= history.length) {
                           return const SizedBox.shrink();
                         }
-                        if (index % 2 != 0) {
-                          return const SizedBox.shrink();
-                        }
-                        return Text(
-                          history[index].month,
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray400,
+                        if (index % 2 != 0) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                          child: Text(
+                            history[index].month,
+                            style: AppTypography.caption.copyWith(
+                              fontSize: 9,
+                              color: isDark
+                                  ? AppColors.textTertiaryDark
+                                  : AppColors.textTertiaryLight,
+                            ),
                           ),
                         );
                       },
@@ -114,9 +108,20 @@ class PriceHistoryChart extends StatelessWidget {
                     barRods: [
                       BarChartRodData(
                         toY: history[i].amount,
-                        color: history[i].isHighlighted
-                            ? AppColors.coral600
-                            : AppColors.teal400,
+                        gradient: history[i].isHighlighted
+                            ? const LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [AppColors.error, AppColors.errorLight],
+                              )
+                            : LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [
+                                  AppColors.primary,
+                                  AppColors.primaryLight,
+                                ],
+                              ),
                         width: 14,
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(4),

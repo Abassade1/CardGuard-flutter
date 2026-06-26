@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+
 class CgBottomNav extends StatelessWidget {
   const CgBottomNav({
     required this.currentIndex,
@@ -14,41 +17,89 @@ class CgBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BottomNavigationBar(
-      currentIndex: currentIndex,
-      onTap: onTap,
-      items: [
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.home_outlined),
-          activeIcon: Icon(Icons.home),
-          label: 'Home',
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: isDark ? AppColors.borderDark : AppColors.borderLight,
+            width: 0.5,
+          ),
         ),
-        BottomNavigationBarItem(
-          icon: alertBadgeCount > 0
-              ? Badge(
-                  label: Text('$alertBadgeCount'),
-                  child: const Icon(Icons.notifications_outlined),
-                )
-              : const Icon(Icons.notifications_outlined),
-          activeIcon: alertBadgeCount > 0
-              ? Badge(
-                  label: Text('$alertBadgeCount'),
-                  child: const Icon(Icons.notifications),
-                )
-              : const Icon(Icons.notifications),
-          label: 'Alerts',
-        ),
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.credit_card_outlined),
-          activeIcon: Icon(Icons.credit_card),
-          label: 'Cards',
-        ),
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.settings_outlined),
-          activeIcon: Icon(Icons.settings),
-          label: 'Settings',
-        ),
-      ],
+      ),
+      child: BottomNavigationBar(
+        currentIndex: currentIndex,
+        onTap: onTap,
+        items: [
+          const BottomNavigationBarItem(
+            icon: Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Icon(Icons.dashboard_rounded, size: 22),
+            ),
+            activeIcon: Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Icon(Icons.dashboard_rounded, size: 22),
+            ),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: alertBadgeCount > 0
+                  ? Badge(
+                      label: Text(
+                        '$alertBadgeCount',
+                        style: const TextStyle(fontSize: 9),
+                      ),
+                      child: const Icon(
+                        Icons.notifications_outlined,
+                        size: 22,
+                      ),
+                    )
+                  : const Icon(Icons.notifications_outlined, size: 22),
+            ),
+            activeIcon: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: alertBadgeCount > 0
+                  ? Badge(
+                      label: Text(
+                        '$alertBadgeCount',
+                        style: const TextStyle(fontSize: 9),
+                      ),
+                      child: const Icon(
+                        Icons.notifications_rounded,
+                        size: 22,
+                      ),
+                    )
+                  : const Icon(Icons.notifications_rounded, size: 22),
+            ),
+            label: 'Alerts',
+          ),
+          const BottomNavigationBarItem(
+            icon: Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Icon(Icons.credit_card_outlined, size: 22),
+            ),
+            activeIcon: Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Icon(Icons.credit_card, size: 22),
+            ),
+            label: 'Cards',
+          ),
+          const BottomNavigationBarItem(
+            icon: Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Icon(Icons.person_outline_rounded, size: 22),
+            ),
+            activeIcon: Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Icon(Icons.person_rounded, size: 22),
+            ),
+            label: 'Profile',
+          ),
+        ],
+      ),
     );
   }
 }
